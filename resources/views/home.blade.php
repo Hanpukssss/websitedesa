@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Website Resmi Desa Pesing, Kabupaten Kediri - Informasi pemerintahan, berita, dan layanan masyarakat."> <!-- Tambah untuk SEO -->
+    <meta name="description" content="Website Resmi Desa Pesing, Kabupaten Kediri - Informasi pemerintahan, berita, dan layanan masyarakat.">
     <meta property="og:title" content="Website Resmi Desa Pesing, Kabupaten Kediri">
     <meta property="og:description" content="Informasi pemerintahan, berita, layanan publik, dan dokumentasi kegiatan Desa Pesing.">
     <meta property="og:type" content="website">
@@ -20,10 +20,34 @@
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
 </head>
 <body>
+    @php
+        $imageUrl = function (?string $path) {
+            $path = trim((string) $path);
+
+            if ($path === '') {
+                return asset('assets/Images/kantor desa.jpg');
+            }
+
+            if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+                return $path;
+            }
+
+            return asset($path);
+        };
+
+        $formatDate = function (?string $date) {
+            try {
+                return \Illuminate\Support\Carbon::parse($date)->format('d/m/Y');
+            } catch (Throwable) {
+                return $date;
+            }
+        };
+    @endphp
+
     <a class="skip-link" href="#home">Skip to content</a>
     <header class="topbar">
         <div class="brand">
-            <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+            <button class="menu-toggle" aria-label="Toggle menu">&#9776;</button>
             <img src="{{ asset('assets/Images/logo Kediri.png') }}" alt="Logo Desa Pesing" class="brand-logo" loading="lazy">
             <div>
                 <p class="eyebrow">Website Resmi</p>
@@ -36,7 +60,8 @@
             <ul>
                 <li><a href="#home">Beranda</a></li>
                 <li><a href="#profil">Profil Desa</a></li>
-                <li><a href="#berita">Berita</a></li>
+                <li><a href="#berita">Artikel</a></li>
+                <li><a href="#agenda">Agenda</a></li>
                 <li><a href="#penduduk">Penduduk</a></li>
                 <li><a href="#galeri">Galeri</a></li>
                 <li><a href="#kontak">Kontak</a></li>
@@ -47,79 +72,53 @@
     </header>
 
     <main>
-        <!-- Hero -->
         <section id="home" class="hero">
             <div class="slider-container">
                 <div class="slider">
-                    <img src="{{ asset('assets/Images/kantor desa.jpg') }}" alt="Kantor Desa Pesing" class="slide" loading="lazy">
-                    <img src="{{ asset('assets/Images/pagi.jpg') }}" alt="Pagi di Desa Pesing" class="slide" loading="lazy">
-                    <img src="{{ asset('assets/Images/3.jpg') }}" alt="Aktivitas Desa" class="slide" loading="lazy">
-                    <img src="{{ asset('assets/Images/sore.jpg') }}" alt="Sore di Desa Pesing" class="slide" loading="lazy">
+                    @foreach ($content['hero']['slides'] as $slide)
+                        <img src="{{ $imageUrl($slide['image'] ?? '') }}" alt="{{ $slide['alt'] ?? 'Slide Desa Pesing' }}" class="slide" loading="lazy">
+                    @endforeach
                 </div>
-                <button class="prev-btn" aria-label="Sebelumnya">❮</button>
-                <button class="next-btn" aria-label="Berikutnya">❯</button>
+                <button class="prev-btn" aria-label="Sebelumnya">&#10094;</button>
+                <button class="next-btn" aria-label="Berikutnya">&#10095;</button>
                 <div class="hero-overlay"></div>
             </div>
             <div class="hero-content">
-                <p class="eyebrow">Selamat datang</p>
-                <h2>Website Resmi Desa Pesing</h2>
-                <p class="lead">Pusat informasi, layanan publik, dan dokumentasi kegiatan Desa Pesing di Kabupaten Kediri.</p>
+                <p class="eyebrow">{{ $content['hero']['eyebrow'] }}</p>
+                <h2>{{ $content['hero']['title'] }}</h2>
+                <p class="lead">{{ $content['hero']['lead'] }}</p>
                 <div class="hero-actions">
-                    <a class="btn btn-primary" href="#profil">Jelajahi Desa</a>
-                    <a class="btn btn-ghost" href="{{ route('sotk') }}">Lihat Struktur</a>
+                    <a class="btn btn-primary" href="{{ $content['hero']['primary_url'] }}">{{ $content['hero']['primary_label'] }}</a>
+                    <a class="btn btn-ghost" href="{{ $content['hero']['secondary_url'] }}">{{ $content['hero']['secondary_label'] }}</a>
                 </div>
                 <div class="hero-tags">
-                    <span>Transparansi</span>
-                    <span>Layanan Publik</span>
-                    <span>Informasi Terkini</span>
+                    @foreach ($content['hero']['tags'] as $tag)
+                        <span>{{ $tag }}</span>
+                    @endforeach
                 </div>
             </div>
         </section>
 
-        <!-- Jelajahi Desa -->
         <section id="profil" class="section jelajahi-desa">
             <div class="section-header">
-                <p class="eyebrow">Navigasi cepat</p>
-                <h2>Jelajahi Desa</h2>
-                <p>Temukan profil desa, potensi, berita terkini, dan layanan yang telah dikurasi untuk warga.</p>
+                <p class="eyebrow">{{ $content['features']['eyebrow'] }}</p>
+                <h2>{{ $content['features']['title'] }}</h2>
+                <p>{{ $content['features']['description'] }}</p>
             </div>
             <div class="feature-grid">
-                <article class="feature-card">
-                    <div class="feature-icon">
-                        <img src="{{ asset('assets/Images/profil desa.png') }}" alt="Profil Desa" loading="lazy">
-                    </div>
-                    <h3>Profil Desa</h3>
-                    <p>Data umum, visi misi, dan karakter Desa Pesing.</p>
-                    <a class="text-link" href="#sotk">Lihat struktur & detail</a>
-                </article>
-                <article class="feature-card">
-                    <div class="feature-icon">
-                        <img src="{{ asset('assets/Images/Penduduk.png') }}" alt="Penduduk" loading="lazy">
-                    </div>
-                    <h3>Penduduk</h3>
-                    <p>Statistik penduduk terbarui untuk mendukung layanan.</p>
-                    <a class="text-link" href="#penduduk">Lihat angka</a>
-                </article>
-                <article class="feature-card">
-                    <div class="feature-icon">
-                        <img src="{{ asset('assets/Images/Berita.png') }}" alt="Berita" loading="lazy">
-                    </div>
-                    <h3>Berita</h3>
-                    <p>Kabar terbaru kegiatan pemerintahan dan warga.</p>
-                    <a class="text-link" href="#berita">Baca berita</a>
-                </article>
-                <article class="feature-card">
-                    <div class="feature-icon">
-                        <img src="{{ asset('assets/Images/kontak.png') }}" alt="Kontak" loading="lazy">
-                    </div>
-                    <h3>Kontak</h3>
-                    <p>Hubungi perangkat desa dan akses kanal resmi.</p>
-                    <a class="text-link" href="#kontak">Hubungi kami</a>
-                </article>
+                @foreach ($content['features']['items'] as $item)
+                    <article class="feature-card">
+                        <div class="feature-icon">
+                            <img src="{{ $imageUrl($item['image'] ?? '') }}" alt="{{ $item['alt'] ?? $item['title'] ?? 'Ikon fitur' }}" loading="lazy">
+                        </div>
+                        <h3>{{ $item['title'] ?? '' }}</h3>
+                        <p>{{ $item['description'] ?? '' }}</p>
+                        <a class="text-link" href="{{ $item['link_url'] ?? '#' }}">{{ $item['link_label'] ?? 'Lihat detail' }}</a>
+                    </article>
+                @endforeach
             </div>
         </section>
 
-        <!-- Sambutan -->
         <section class="section highlight sambutan">
             <div class="sambutan-card">
                 <div class="sambutan-media">
@@ -129,14 +128,13 @@
                     <p class="eyebrow">Sambutan Kepala Desa</p>
                     <h3>Oktotina Mayline A.H</h3>
                     <p class="role">Kepala Desa Pesing</p>
-                    <p>Assalamu’alaikum warahmatullahi wabarakatuh,</p>
+                    <p>Assalamu'alaikum warahmatullahi wabarakatuh,</p>
                     <p>Website ini kami hadirkan untuk memperkuat keterbukaan informasi, mempererat komunikasi, serta memperkenalkan potensi Desa Pesing. Semoga bermanfaat bagi warga di desa maupun perantau.</p>
                     <p>Terima kasih atas dukungan Anda untuk kemajuan desa tercinta.</p>
                 </div>
             </div>
         </section>
 
-        <!-- Peta -->
         <section id="peta" class="section peta">
             <div class="section-header">
                 <p class="eyebrow">Lokasi</p>
@@ -146,7 +144,6 @@
             <div class="map-card">
                 <div class="map-controls">
                     <button class="btn btn-ghost">Telusuri Peta</button>
-                    <button class="btn btn-primary">Lihat Semua</button>
                 </div>
                 <div class="map-container">
                     <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3163.9614433154966!2d112.1307285!3d-7.6355815!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd6a9f9f9f9f9f9%3A0x5f5b5b5b5b5b5b5b!2sPesing%2C%20Purwoasri%2C%20Kabupaten%20Kediri%2C%20Jawa%20Timur!5e0!3m2!1sen!2sid!4v1714895045000!5m2!1sen!2sid" allowfullscreen="" loading="lazy"></iframe>
@@ -154,283 +151,232 @@
             </div>
         </section>
 
-        <!-- SOTK Ringkas -->
         <section id="sotk" class="section sotk-preview">
             <div class="section-header">
-                <p class="eyebrow">Struktur</p>
-                <h2>SOTK Desa</h2>
-                <p>Intip jajaran inti perangkat desa Pesing.</p>
+                <p class="eyebrow">{{ $content['sotk_preview']['eyebrow'] }}</p>
+                <h2>{{ $content['sotk_preview']['title'] }}</h2>
+                <p>{{ $content['sotk_preview']['description'] }}</p>
             </div>
             <div class="sotk-container">
-                <div class="card-sotk">
-                    <img src="{{ asset('assets/Images/kantor desa.jpg') }}" alt="Kepala Desa" loading="lazy">
-                    <div class="sotk-meta">
-                        <h3>Oktotina Mayline A.H</h3>
-                        <p>Kepala Desa</p>
+                @foreach (array_slice($content['sotk_preview']['items'], 0, 4) as $item)
+                    <div class="card-sotk">
+                        @if (! empty($item['image']))
+                            <img src="{{ $imageUrl($item['image']) }}" alt="{{ $item['alt'] ?? $item['name'] ?? 'Perangkat desa' }}" loading="lazy">
+                        @else
+                            <div class="sotk-photo-placeholder">
+                                <span>&#128100;</span>
+                            </div>
+                        @endif
+                        <div class="sotk-meta">
+                            <h3>{{ $item['name'] ?? '' }}</h3>
+                            <p>{{ $item['role'] ?? '' }}</p>
+                        </div>
                     </div>
-                </div>
-                <div class="card-sotk">
-                    <img src="{{ asset('assets/Images/sekdes.jpg') }}" alt="Sekretaris Desa" loading="lazy">
-                    <div class="sotk-meta">
-                        <h3>Hendra Dwi Cahyono S.H</h3>
-                        <p>Sekretaris Desa</p>
-                    </div>
-                </div>
-                <div class="card-sotk">
-                    <img src="{{ asset('assets/Images/arpan.jpg') }}" alt="Kaur Umum" loading="lazy">
-                    <div class="sotk-meta">
-                        <h3>Misbachul Munir</h3>
-                        <p>Kaur Tata Usaha & Umum</p>
-                    </div>
-                </div>
-                <div class="card-sotk">
-                    <img src="{{ asset('assets/Images/saleh.jpg') }}" alt="Kaur Keuangan" loading="lazy">
-                    <div class="sotk-meta">
-                        <h3>Moch Patiraga</h3>
-                        <p>Kaur Keuangan</p>
-                    </div>
-                </div>
+                @endforeach
             </div>
             <a href="{{ route('sotk') }}" class="sotk-link">
-                Lihat struktur lengkap <span class="link-icon">🖥️</span>
+                {{ $content['sotk_preview']['link_label'] }} <span class="link-icon">&#128421;</span>
             </a>
         </section>
 
-        <!-- Administrasi Penduduk -->
         <section id="penduduk" class="section penduduk">
             <div class="section-header">
-                <p class="eyebrow">Data ringkas</p>
-                <h2>Administrasi Penduduk</h2>
-                <p>Pengelolaan data kependudukan digital untuk pelayanan publik yang efektif.</p>
+                <p class="eyebrow">{{ $content['population']['eyebrow'] }}</p>
+                <h2>{{ $content['population']['title'] }}</h2>
+                <p>{{ $content['population']['description'] }}</p>
             </div>
             <div class="stats-container">
-                <div class="stat-box">
-                    <span>1.157</span>
-                    <p>Penduduk</p>
-                </div>
-                <div class="stat-box">
-                    <span>305</span>
-                    <p>Kepala Keluarga</p>
-                </div>
-                <div class="stat-box">
-                    <span>64</span>
-                    <p>Penduduk Sementara</p>
-                </div>
-                <div class="stat-box">
-                    <span>609</span>
-                    <p>Laki-Laki</p>
-                </div>
-                <div class="stat-box">
-                    <span>548</span>
-                    <p>Perempuan</p>
-                </div>
-                <div class="stat-box">
-                    <span>18</span>
-                    <p>Mutasi Penduduk</p>
-                </div>
+                @foreach ($content['population']['items'] as $item)
+                    <div class="stat-box">
+                        <span>{{ $item['value'] ?? '' }}</span>
+                        <p>{{ $item['label'] ?? '' }}</p>
+                    </div>
+                @endforeach
+            </div>
+            <div class="section-action">
+                <a class="btn btn-primary" href="{{ route('population.detail') }}">
+                    {{ $content['population']['detail_button_label'] ?? 'Lihat data penduduk lengkap' }}
+                </a>
             </div>
         </section>
 
-        <!-- Berita -->
         <section id="berita" class="section berita">
             <div class="section-header">
-                <p class="eyebrow">Berita Desa</p>
-                <h2>Kabar Terbaru</h2>
-                <p>Kompilasi berita dan pengumuman terkini.</p>
+                <p class="eyebrow">{{ $content['news']['eyebrow'] }}</p>
+                <h2>{{ $content['news']['title'] }}</h2>
+                <p>{{ $content['news']['description'] }}</p>
             </div>
             <div class="berita-container">
-                <article class="berita-box">
-                    <div class="badge">Berita</div>
-                    <h3>Pelatihan UMKM</h3>
-                    <p>Workshop peningkatan kapasitas usaha warga Pesing.</p>
-                    <a class="text-link" href="#">Baca selengkapnya</a>
-                </article>
-                <article class="berita-box">
-                    <div class="badge">Pengumuman</div>
-                    <h3>Gotong Royong</h3>
-                    <p>Jadwal kerja bakti lingkungan akhir pekan ini.</p>
-                    <a class="text-link" href="#">Lihat jadwal</a>
-                </article>
-                <article class="berita-box">
-                    <div class="badge">Kegiatan</div>
-                    <h3>Layanan Administrasi</h3>
-                    <p>Pelayanan KTP, KK, dan surat keterangan dibuka tiap Senin.</p>
-                    <a class="text-link" href="#">Info layanan</a>
-                </article>
+                @forelse ($newsItems as $index => $item)
+                    <article class="berita-box">
+                        @if ($item->image)
+                            <img class="article-image" src="{{ str_starts_with($item->image, 'http') ? $item->image : asset($item->image) }}" alt="{{ $item->title }}" loading="lazy">
+                        @endif
+                        <div class="badge">{{ $item->badge }}</div>
+                        <p class="news-date">{{ $formatDate($item->date) }}</p>
+                        <h3>{{ $item->title }}</h3>
+                        <p>{{ $item->description }}</p>
+                        <a class="text-link" href="{{ route('article.show', $item) }}">
+                            Baca selengkapnya
+                        </a>
+                    </article>
+                @empty
+                    <article class="berita-box">
+                        <div class="badge">Info</div>
+                        <h3>Belum ada berita</h3>
+                        <p>Berita desa akan ditampilkan setelah admin menambahkan data baru.</p>
+                    </article>
+                @endforelse
             </div>
         </section>
 
-        <!-- Agenda & Pengumuman -->
         <section id="agenda" class="section agenda">
             <div class="section-header">
-                <p class="eyebrow">Agenda & Pengumuman</p>
-                <h2>Kalender Warga</h2>
-                <p>Jadwal kerja bakti, posyandu, musyawarah desa, dan info penting lainnya.</p>
+                <p class="eyebrow">{{ $content['agenda']['eyebrow'] }}</p>
+                <h2>{{ $content['agenda']['title'] }}</h2>
+                <p>{{ $content['agenda']['description'] }}</p>
             </div>
             <div class="agenda-grid">
-                <article class="agenda-card">
-                    <div class="agenda-meta">
-                        <span class="agenda-date">Minggu, 12 Jan</span>
-                        <span class="agenda-badge agenda-upcoming">Akan datang</span>
-                    </div>
-                    <h3>Kerja Bakti Bersih Desa</h3>
-                    <p>Fokus area: sepanjang Jl. Semeru dan balai desa.</p>
-                    <p class="agenda-info">Waktu: 07.00 WIB | Titik kumpul: Balai Desa</p>
-                </article>
-                <article class="agenda-card">
-                    <div class="agenda-meta">
-                        <span class="agenda-date">Rabu, 15 Jan</span>
-                        <span class="agenda-badge agenda-info-badge">Info</span>
-                    </div>
-                    <h3>Posyandu Mawar</h3>
-                    <p>Layanan imunisasi balita, cek kesehatan ibu, dan konsultasi gizi.</p>
-                    <p class="agenda-info">Waktu: 08.00–11.00 WIB | Lokasi: Posyandu Dusun Pesing</p>
-                </article>
-                <article class="agenda-card">
-                    <div class="agenda-meta">
-                        <span class="agenda-date">Sabtu, 18 Jan</span>
-                        <span class="agenda-badge agenda-announcement">Pengumuman</span>
-                    </div>
-                    <h3>Musyawarah Desa</h3>
-                    <p>Paparan rencana pembangunan dan penetapan prioritas 2025.</p>
-                    <p class="agenda-info">Waktu: 19.00 WIB | Lokasi: Balai Desa Pesing</p>
-                </article>
+                @forelse ($agendas as $index => $item)
+                    <article class="agenda-card">
+                        <div class="agenda-meta">
+                            <span class="agenda-date">{{ $formatDate($item->date) }}</span>
+                            <span class="agenda-badge {{ $item->badge_class }}">{{ $item->badge }}</span>
+                        </div>
+                        <h3>{{ $item->title }}</h3>
+                        <p>{{ $item->description }}</p>
+                        <p class="agenda-info">{{ $item->info }}</p>
+                        <button class="text-link agenda-detail-trigger" type="button" data-modal-target="agenda-modal-{{ $index }}">
+                            Lihat selengkapnya
+                        </button>
+                    </article>
+                @empty
+                    <article class="agenda-card">
+                        <h3>Belum ada agenda</h3>
+                        <p>Agenda desa akan ditampilkan setelah admin menambahkan data baru.</p>
+                    </article>
+                @endforelse
             </div>
+
+            @foreach ($agendas as $index => $item)
+                <div class="news-modal" id="agenda-modal-{{ $index }}" aria-hidden="true">
+                    <div class="news-modal-backdrop" data-modal-close></div>
+                    <div class="news-modal-panel" role="dialog" aria-modal="true" aria-labelledby="agenda-modal-title-{{ $index }}">
+                        <button class="news-modal-close" type="button" aria-label="Tutup detail agenda" data-modal-close>&times;</button>
+                        <div class="agenda-modal-meta">
+                            <span class="agenda-date">{{ $formatDate($item->date) }}</span>
+                            <span class="agenda-badge {{ $item->badge_class }}">{{ $item->badge }}</span>
+                        </div>
+                        <h3 id="agenda-modal-title-{{ $index }}">{{ $item->title }}</h3>
+                        <p>{{ $item->description }}</p>
+                        @if ($item->info)
+                            <p class="agenda-info modal-info">{{ $item->info }}</p>
+                        @endif
+                    </div>
+                </div>
+            @endforeach
         </section>
 
-        <!-- Layanan & Pengaduan -->
         <section id="layanan" class="section layanan">
             <div class="section-header">
-                <p class="eyebrow">Layanan Publik</p>
-                <h2>Layanan & Pengaduan</h2>
-                <p>Ajukan permohonan surat, pengaduan warga, atau pertanyaan seputar layanan desa.</p>
+                <p class="eyebrow">{{ $content['services']['eyebrow'] }}</p>
+                <h2>{{ $content['services']['title'] }}</h2>
+                <p>{{ $content['services']['description'] }}</p>
             </div>
             <div class="layanan-grid">
                 <div class="layanan-card">
-                    <form class="layanan-form" aria-label="Form Layanan dan Pengaduan">
+                    @if (session('complaint_success'))
+                        <div class="form-alert">{{ session('complaint_success') }}</div>
+                    @endif
+                    <form class="layanan-form" action="{{ route('complaints.store') }}" method="POST" aria-label="Form Layanan dan Pengaduan">
+                        @csrf
                         <div class="field">
                             <label for="nama">Nama Lengkap</label>
-                            <input id="nama" name="nama" type="text" placeholder="Masukkan nama" required>
-                        </div>
-                        <div class="field">
-                            <label for="nik">NIK</label>
-                            <input id="nik" name="nik" type="text" placeholder="16 digit NIK" required>
+                            <input id="nama" name="nama" type="text" placeholder="Masukkan nama" value="{{ old('nama') }}" required>
                         </div>
                         <div class="field">
                             <label for="kontak">Kontak (HP/Email)</label>
-                            <input id="kontak" name="kontak" type="text" placeholder="Nomor HP atau email" required>
+                            <input id="kontak" name="kontak" type="text" placeholder="Nomor HP atau email" value="{{ old('kontak') }}" required>
                         </div>
                         <div class="field">
                             <label for="jenis">Jenis Layanan</label>
                             <select id="jenis" name="jenis" required>
                                 <option value="">Pilih layanan</option>
-                                <option value="surat_domisili">Surat Keterangan Domisili</option>
-                                <option value="surat_usaha">Surat Keterangan Usaha</option>
-                                <option value="pengaduan_warga">Pengaduan Warga</option>
-                                <option value="lainnya">Lainnya</option>
+                                <option value="surat_domisili" @selected(old('jenis') === 'surat_domisili')>Surat Keterangan Domisili</option>
+                                <option value="surat_usaha" @selected(old('jenis') === 'surat_usaha')>Surat Keterangan Usaha</option>
+                                <option value="pengaduan_warga" @selected(old('jenis') === 'pengaduan_warga')>Pengaduan Warga</option>
+                                <option value="lainnya" @selected(old('jenis') === 'lainnya')>Lainnya</option>
                             </select>
                         </div>
                         <div class="field">
                             <label for="pesan">Pesan / Keterangan</label>
-                            <textarea id="pesan" name="pesan" rows="4" placeholder="Tuliskan kebutuhan atau pengaduan Anda"></textarea>
+                            <textarea id="pesan" name="pesan" rows="4" placeholder="Tuliskan kebutuhan atau pengaduan Anda">{{ old('pesan') }}</textarea>
                         </div>
                         <button type="submit" class="btn btn-primary">Kirim Permohonan</button>
-                        <a class="btn btn-ghost wapp-btn" href="https://wa.me/6282150208664" target="_blank" rel="noopener">
+                        <a class="btn btn-ghost wapp-btn" href="{{ $content['services']['whatsapp_url'] }}" target="_blank" rel="noopener">
                             Hubungi via WhatsApp
                         </a>
                     </form>
                 </div>
                 <div class="layanan-card layanan-info">
-                    <h3>Jam Layanan Balai Desa</h3>
+                    <h3>{{ $content['services']['office_title'] }}</h3>
                     <ul>
-                        <li>Senin–Kamis: 08.00–14.00 WIB</li>
-                        <li>Jumat: 08.00–11.30 WIB</li>
-                        <li>Sabtu: 09.00–12.00 WIB (pelayanan administrasi)</li>
+                        @foreach ($content['services']['office_hours'] as $hour)
+                            <li>{{ $hour }}</li>
+                        @endforeach
                     </ul>
                     <div class="contact-block">
                         <p class="eyebrow">Kontak Cepat</p>
-                        <p><span class="icon">📞</span> 082150208664 (Kantor Desa)</p>
-                        <p><span class="icon">📧</span> Pesing</p>
+                        <p><span class="icon">&#128222;</span> {{ $content['services']['contact_phone'] }}</p>
+                        <p><span class="icon">&#128231;</span> {{ $content['services']['contact_email'] }}</p>
                     </div>
                     <div class="note">
-                        Lampirkan dokumen pendukung saat datang ke kantor atau saat mengirim via WhatsApp agar proses lebih cepat.
+                        {{ $content['services']['note'] }}
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Galeri -->
         <section id="galeri" class="section galeri">
             <div class="section-header">
-                <p class="eyebrow">Dokumentasi</p>
-                <h2>Galeri Desa</h2>
-                <p>Potret aktivitas dan suasana Desa Pesing.</p>
+                <p class="eyebrow">{{ $content['gallery']['eyebrow'] }}</p>
+                <h2>{{ $content['gallery']['title'] }}</h2>
+                <p>{{ $content['gallery']['description'] }}</p>
             </div>
             <div class="galeri-container">
-                <div class="galeri-box"><img src="{{ asset('assets/Images/kantor desa.jpg') }}" alt="Kantor Desa" class="galeri-image" loading="lazy"></div>
-                <div class="galeri-box"><img src="{{ asset('assets/Images/pagi.jpg') }}" alt="Pagi Desa" class="galeri-image" loading="lazy"></div>
-                <div class="galeri-box"><img src="{{ asset('assets/Images/3.jpg') }}" alt="Aktivitas Desa" class="galeri-image" loading="lazy"></div>
-                <div class="galeri-box"><img src="{{ asset('assets/Images/sore.jpg') }}" alt="Sore Desa" class="galeri-image" loading="lazy"></div>
+                @foreach (array_slice($content['gallery']['items'], 0, 4) as $item)
+                    <div class="galeri-box">
+                        <img src="{{ $imageUrl($item['image'] ?? '') }}" alt="{{ $item['description'] ?? 'Galeri Desa' }}" class="galeri-image" loading="lazy">
+                        <p class="galeri-caption">{{ $item['description'] ?? '' }}</p>
+                    </div>
+                @endforeach
+            </div>
+            <div class="section-action">
+                <a class="btn btn-primary" href="{{ route('gallery.detail') }}">Lihat foto kegiatan lengkap</a>
             </div>
         </section>
     </main>
 
-    <!-- Footer -->
-    <footer id="kontak">
-        <div class="footer-container">
-            <div class="footer-left footer-left-row">
-                <img src="{{ asset('assets/Images/logo Kediri.png') }}" alt="Logo Desa Pesing" class="footer-logo" loading="lazy">
-                <div class="footer-text">
-                    <h3>Pemerintah Desa Pesing</h3>
-                    <p>Jl. Semeru, Wonorenggo, Pesing, Kec. Purwoasri, Kabupaten Kediri, Jawa Timur 64154.</p>
-                </div>
-            </div>
-            <div class="footer-middle">
-                <h3>Hubungi Kami</h3>
-                <p><span class="icon">📞</span> 082150208664</p>
-                <p><span class="icon">📧</span> Pesing</p>
-                <div class="social-icons">
-                    <a href="#"><span class="icon">📷</span></a>
-                    <a href="#"><span class="icon">📘</span></a>
-                    <a href="#"><span class="icon">𝕏</span></a>
-                    <a href="#"><span class="icon">🎥</span></a>
-                    <a href="#"><span class="icon">🎵</span></a>
-                </div>
-            </div>
-            <div class="footer-middle">
-                <h3>Nomor Telepon Penting</h3>
-                <p>Kades Pesing</p>
-                <p>Mobil Siaga Pesing</p>
-            </div>
-            <div class="footer-right">
-                <h3>Jelajahi</h3>
-                <a href="https://kemendesa.go.id/" class="footer-link">Website Kemendesa</a>
-                <a href="https://kedirikab.go.id/" class="footer-link">Website Kabupaten Kediri</a>
-            </div>
-        </div>
-        <p class="footer-bottom">© 2025 Powered by PMM Universitas Muhammadiyah Malang</p>
-    </footer>
+    @include('partials.footer')
 
     <script src="{{ asset('assets/js/script.js') }}"></script>
-    @verbatim
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "GovernmentOrganization",
-      "name": "Pemerintah Desa Pesing",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Jl. Semeru, Wonorenggo, Pesing, Kec. Purwoasri",
-        "addressLocality": "Kabupaten Kediri",
-        "addressRegion": "Jawa Timur",
-        "postalCode": "64154",
-        "addressCountry": "ID"
-      },
-      "url": "{{ url('/') }}",
-      "logo": "{{ asset('assets/Images/logo Kediri.png') }}",
-      "telephone": "+6282150208664"
-    }
+        {!! json_encode([
+            '@context' => 'https://schema.org',
+            '@type' => 'GovernmentOrganization',
+            'name' => 'Pemerintah Desa Pesing',
+            'address' => [
+                '@type' => 'PostalAddress',
+                'streetAddress' => 'Jl. Semeru, Wonorenggo, Pesing, Kec. Purwoasri',
+                'addressLocality' => 'Kabupaten Kediri',
+                'addressRegion' => 'Jawa Timur',
+                'postalCode' => '64154',
+                'addressCountry' => 'ID',
+            ],
+            'url' => url('/'),
+            'logo' => asset('assets/Images/logo Kediri.png'),
+            'telephone' => '+6282150208664',
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
     </script>
-    @endverbatim
 </body>
 </html>

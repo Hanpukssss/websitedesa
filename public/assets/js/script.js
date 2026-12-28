@@ -143,5 +143,39 @@ document.addEventListener("DOMContentLoaded", function () {
   menuToggle.addEventListener("click", function () {
     navMenu.classList.toggle("active");
   });
-});
 
+  const openModal = (modal) => {
+    if (!modal) return;
+
+    document.body.appendChild(modal);
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  };
+
+  const closeModal = (modal) => {
+    if (!modal) return;
+
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  };
+
+  document.querySelectorAll(".news-detail-trigger, .agenda-detail-trigger").forEach((button) => {
+    button.addEventListener("click", () => {
+      openModal(document.getElementById(button.dataset.modalTarget));
+    });
+  });
+
+  document.querySelectorAll("[data-modal-close]").forEach((button) => {
+    button.addEventListener("click", () => {
+      closeModal(button.closest(".news-modal"));
+    });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+
+    closeModal(document.querySelector(".news-modal.is-open"));
+  });
+});
